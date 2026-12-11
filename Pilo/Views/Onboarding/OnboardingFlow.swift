@@ -1,11 +1,10 @@
 import SwiftUI
-import AppKit
 
 struct OnboardingFlow: View {
 
+    let onFinish: () -> Void
+
     @Environment(AppState.self) private var appState
-    @Environment(\.dismissWindow) private var dismissWindow
-    @Environment(\.openWindow) private var openWindow
     @AppStorage(SettingsKey.hasCompletedOnboarding.rawValue) private var hasCompletedOnboarding: Bool = false
 
     @State private var step: Step = .welcome
@@ -32,7 +31,7 @@ struct OnboardingFlow: View {
                     OnboardingPrivacyView(onContinue: { advance(to: .complete) })
                         .transition(.opacity)
                 case .complete:
-                    OnboardingCompleteView(onFinish: { finish(openMainWindow: true) })
+                    OnboardingCompleteView(onFinish: finish)
                         .transition(.opacity)
                 }
             }
@@ -44,15 +43,6 @@ struct OnboardingFlow: View {
         // 560×560：比原 560×480 略高 80pt，容纳 Complete 屏底部工作室署名
         // （cross-promo step 1 的小金线 + Songti 署名）。其他屏天然装下。
         .frame(width: 560, height: 560)
-        .onAppear {
-            // 切换到 .regular 让 Onboarding 窗口出现在 Dock 和 App Switcher
-            NSApp.setActivationPolicy(.regular)
-            NSApp.activate(ignoringOtherApps: true)
-        }
-        .onDisappear {
-            // 还原到 .accessory（菜单栏 only）
-            NSApp.setActivationPolicy(.accessory)
-        }
     }
 
     // MARK: - 步骤切换
@@ -61,15 +51,12 @@ struct OnboardingFlow: View {
         step = next
     }
 
-    private func finish(openMainWindow: Bool) {
+    private func finish() {
         // 强制 UserDefaults sync，防 onboarding 完成后 app 立即崩或退出导致丢失
         hasCompletedOnboarding = true
         UserDefaults.standard.synchronize()
 
-        if openMainWindow {
-            openWindow(id: "main")
-        }
-        dismissWindow(id: "onboarding")
+        onFinish()
     }
 
 }

@@ -7,7 +7,7 @@ import Foundation
 ///   - inline 格式（`**bold**` / `*italic*` / `` `code` `` / `[link](url)`）委托给系统的
 ///     `AttributedString(markdown:)`，保证主流 markdown 兼容
 ///   - 块级（heading / list / code block / quote / hr）自己识别，便于应用 Pilo 字体
-///   - **不支持**：表格 / 嵌套列表 / 图片（用户该用编辑器看）
+///   - **不支持**：嵌套列表 / 图片（用户该用编辑器看）
 ///   - 文件 > 500KB → 拒绝渲染
 enum MarkdownRenderer {
 
@@ -56,6 +56,7 @@ private final class LineParser {
         case none
         case codeBlock(language: String?)
         case paragraph
+        case table
         case bulletList
         case orderedList
         case quote
@@ -65,6 +66,7 @@ private final class LineParser {
     var buffer: [String] = []
     private(set) var blocks: [MarkdownDocument.Block] = []
     private var anchorCounter = 0
+    private var table: MarkdownDocument.Table?
 
     func feed(_ line: String) {
         // 1) code block 状态机优先（内容不被进一步解析）
@@ -82,7 +84,18 @@ private final class LineParser {
             return
         }
 
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if case .table = state {
+            if isTableBodyLine(trimmed), let columnCount = table?.columns.count {
+                let cells = tableCells(trimmed).cells.prefix(columnCount)
+                table?.rows.append(cells.map(MarkdownRenderer.parseInline))
+                return
+            }
+            flush()
+        } else if startTableIfPossible(delimiter: trimmed) {
+            return
+        }
 
         // 2) fence 进入 code block
         if trimmed.hasPrefix("```") {
@@ -115,7 +128,7 @@ private final class LineParser {
         }
 
         // 5) horizontal rule（---、***、___）
-        if trimmed == "---" || trimmed == "***" || trimmed == "___" {
+        if isHorizontalRule(trimmed) {
             flush()
             blocks.append(.horizontalRule)
             return
@@ -177,6 +190,9 @@ private final class LineParser {
             if !joined.isEmpty {
                 blocks.append(.paragraph(content: MarkdownRenderer.parseInline(joined)))
             }
+        case .table:
+            if let table { blocks.append(.table(table)) }
+            table = nil
         case .bulletList:
             blocks.append(.bulletList(items: buffer.map(MarkdownRenderer.parseInline)))
         case .orderedList:
@@ -190,6 +206,63 @@ private final class LineParser {
     }
 
     // MARK: - helpers
+
+    private func isHorizontalRule(_ line: String) -> Bool {
+        line == "---" || line == "***" || line == "___"
+    }
+
+    private func isTableBodyLine(_ line: String) -> Bool {
+        !line.isEmpty && !line.hasPrefix("```") && !isHorizontalRule(line) &&
+            headingLevel(of: line) == nil && !(line == ">" || line.hasPrefix("> ")) &&
+            unorderedListItem(in: line) == nil && orderedListItem(in: line) == nil
+    }
+
+    private func startTableIfPossible(delimiter: String) -> Bool {
+        guard case .paragraph = state, let headerLine = buffer.last,
+              let first = delimiter.first, first == "|" || first == ":" || first == "-" else { return false }
+        let separator = tableCells(delimiter)
+        let header = tableCells(headerLine)
+        guard header.hasDivider || separator.hasDivider,
+              !separator.cells.isEmpty, header.cells.count == separator.cells.count else { return false }
+
+        var columns: [MarkdownDocument.Table.Alignment] = []
+        for cell in separator.cells {
+            let core = cell.dropFirst(cell.hasPrefix(":") ? 1 : 0).dropLast(cell.hasSuffix(":") ? 1 : 0)
+            guard !core.isEmpty, core.allSatisfy({ $0 == "-" }) else { return false }
+            columns.append(cell.hasSuffix(":") ? (cell.hasPrefix(":") ? .center : .trailing) : .leading)
+        }
+
+        buffer.removeLast()
+        flush()
+        table = MarkdownDocument.Table(columns: columns, header: header.cells.map(MarkdownRenderer.parseInline), rows: [])
+        state = .table
+        return true
+    }
+
+    private func tableCells(_ line: String) -> (cells: [String], hasDivider: Bool) {
+        var cells: [String] = []
+        var cell = ""
+        var escaped = false
+        for character in line {
+            if escaped {
+                if character != "|" { cell.append("\\") }
+                cell.append(character)
+                escaped = false
+            } else if character == "\\" {
+                escaped = true
+            } else if character == "|" {
+                cells.append(cell.trimmingCharacters(in: .whitespaces))
+                cell = ""
+            } else {
+                cell.append(character)
+            }
+        }
+        if escaped { cell.append("\\") }
+        let hasDivider = !cells.isEmpty
+        if !cell.isEmpty || !hasDivider { cells.append(cell.trimmingCharacters(in: .whitespaces)) }
+        if line.first == "|" { cells.removeFirst() }
+        return (cells, hasDivider)
+    }
 
     /// `# title` → 1, `## title` → 2 ... `###### title` → 6
     private func headingLevel(of trimmed: String) -> Int? {

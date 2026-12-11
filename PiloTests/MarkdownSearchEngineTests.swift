@@ -102,6 +102,19 @@ final class MarkdownSearchEngineTests: XCTestCase {
         XCTAssertEqual(hits[1].occurrenceInBlock, 1)
     }
 
+    func testTableSearchFollowsHeaderAndCellOrder() {
+        let doc = MarkdownRenderer.parse("""
+        | 邮票 | 项目 |
+        | --- | --- |
+        | 蓝邮票 | 铜邮票 |
+        | 绿邮票 |
+        """)
+        let hits = MarkdownSearchEngine.find(in: doc, query: "邮票")
+        XCTAssertEqual(hits.map(\.blockIndex), [0, 0, 0, 0])
+        XCTAssertEqual(hits.map(\.occurrenceInBlock), [0, 1, 2, 3])
+        XCTAssertTrue(MarkdownSearchEngine.find(in: doc, query: "邮票项目").isEmpty)
+    }
+
     func testCodeBlocksNotSearched() {
         // 故意跳过 code block —— 否则用户搜 "text" 会大量误命中代码 / variable
         let doc = makeDoc([

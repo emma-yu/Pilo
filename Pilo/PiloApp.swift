@@ -9,37 +9,14 @@ struct PiloApp: App {
     var body: some Scene {
         // 1. 菜单栏弹窗 — 用 SF Symbol（用户偏好：彩色 mascot 留给 Dock，菜单栏要轻量）
         MenuBarExtra("Pilo", systemImage: menuBarSymbol) {
-            MenuBarView()
+            MenuBarView(showMainPanel: appDelegate.showMainPanel, showOnboarding: appDelegate.showOnboarding)
                 .environment(appState)
                 .tone(appState.tone)
         }
         .menuBarExtraStyle(.window)
 
-        // 2. 主窗口（默认隐藏，用户从菜单栏唤起）
-        Window("Pilo", id: "main") {
-            MainWindowView()
-                .environment(appState)
-                .tone(appState.tone)
-                .background(Color.creamBg)
-        }
-        .windowResizability(.contentMinSize)
-        .windowToolbarStyle(.unified)
-        .defaultSize(width: 760, height: 480)
-
-        // 3. Onboarding 4 屏（首次启动）
-        Window("Onboarding", id: "onboarding") {
-            OnboardingFlow()
-                .environment(appState)
-                .tone(appState.tone)
-                .background(Color.creamBg)
-        }
-        .windowResizability(.contentSize)
-        .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 560, height: 560)
-
-        // 4. 设置（⌘+,）
         Settings {
-            SettingsView()
+            SettingsView(showOnboarding: appDelegate.showOnboarding)
                 .environment(appState)
                 .tone(appState.tone)
         }

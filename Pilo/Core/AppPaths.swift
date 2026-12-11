@@ -19,6 +19,10 @@ enum AppPaths {
         applicationSupport.appendingPathComponent("state.json", isDirectory: false)
     }
 
+    static var markdownInkDirectory: URL {
+        applicationSupport.appendingPathComponent("Markdown Ink", isDirectory: true)
+    }
+
     /// 信件箱：每日邮局生成的历史信件
     static var lettersJSON: URL {
         applicationSupport.appendingPathComponent("letters.json", isDirectory: false)

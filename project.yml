@@ -39,8 +39,22 @@ targets:
       path: Pilo/Info.plist
       properties:
         CFBundleDisplayName: Pilo
-        CFBundleShortVersionString: '0.5.1'
-        CFBundleVersion: '2'
+        CFBundleShortVersionString: '0.6.4'
+        CFBundleVersion: '7'
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Markdown Document
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - net.daringfireball.markdown
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: net.daringfireball.markdown
+            UTTypeDescription: Markdown Document
+            UTTypeConformsTo:
+              - public.plain-text
+            UTTypeTagSpecification:
+              public.filename-extension: [md, markdown]
+              public.mime-type: text/markdown
         NSHumanReadableCopyright: 'Made with 🕊️ by Emma'
         NSDocumentsFolderUsageDescription: 'Pilo 需要读取你选择的目录里的 Git 仓库信息。代码不会离开你的电脑。'
         NSDesktopFolderUsageDescription: 'Pilo 需要读取你选择的目录里的 Git 仓库信息。代码不会离开你的电脑。'
@@ -51,7 +65,6 @@ targets:
         PRODUCT_NAME: Pilo
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: PiloBlue
-        INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
         INFOPLIST_KEY_NSHighResolutionCapable: YES
         CODE_SIGN_ENTITLEMENTS: Pilo/Pilo.entitlements

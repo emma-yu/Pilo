@@ -21,6 +21,7 @@ struct MainWindowView: View {
         // 这里只保留窗口级别的 navigationTitle + 默认选 repo。
         .navigationTitle(lang == .zh ? "Pilo · 我的小邮局" : "Pilo · My Post Office")
         .frame(minWidth: 880, minHeight: 580)
+        .tone(appState.tone)
         .onAppear {
             if appState.selectedRepoId == nil,
                let first = appState.activeRepos.first ?? appState.sortedRepos.first {

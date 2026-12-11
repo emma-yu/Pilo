@@ -1,15 +1,21 @@
 {
   "latest": {
-    "version": "0.5.1",
-    "releaseDate": "2026-06-25",
-    "title": "小鸽子做了个体检 · v0.5.1",
+    "version": "0.6.4",
+    "releaseDate": "2026-12-11",
+    "title": "小邮局添了几支笔 · v0.6.4",
+    "enTitle": "A Few Pens at the Post Office · v0.6.4",
     "highlights": [
-      "后台不打扰——不看时小鸽子的呼吸自动安静，CPU 占用大幅降低",
-      "修复升级后可能悄悄弄丢历史信件的隐患",
-      "git 出错时不再无声无息"
+      "从访达直接用 Pilo 打开 Markdown，支持表格、目录、搜索和复制。",
+      "三色彩笔、橡皮擦和撤销。笔迹会在同一份文档再次打开时恢复，原文件保持只读。",
+      "点 Dock 里的 Pilo 或菜单栏的「打开主面板」回到小邮局，项目路径旁的按钮可以打开访达。"
     ],
-    "downloadURL": "https://github.com/emma-yu/Pilo/releases/latest",
-    "releaseNotesURL": "https://github.com/emma-yu/Pilo/releases/tag/v0.5.1",
+    "enHighlights": [
+      "Open Markdown from Finder. Read tables, browse headings, search, and copy text.",
+      "Mark up a document with three pens, a partial eraser, and Undo. Pilo keeps your marks locally and leaves the Markdown file untouched.",
+      "Bring the main panel forward from the Dock or menu bar, and open a project folder in Finder from its path."
+    ],
+    "downloadURL": "https://github.com/emma-yu/Pilo/releases/download/v0.6.4/Pilo-v0.6.4.zip",
+    "releaseNotesURL": "https://github.com/emma-yu/Pilo/releases/tag/v0.6.4",
     "minimumSystemVersion": "14.0"
   }
 }

@@ -10,8 +10,9 @@ enum SettingsTab: String, Hashable, Sendable {
 /// scan / hidden 行用 cream paper card；about 已在 v3.3 做过。
 struct SettingsView: View {
 
+    let showOnboarding: () -> Void
+
     @Environment(AppState.self) private var appState
-    @Environment(\.openWindow) private var openWindow
     @State private var pasteText: String = ""
     @State private var pasteError: String? = nil
     @State private var selectedTab: SettingsTab = .general
@@ -764,7 +765,7 @@ struct SettingsView: View {
                     Button {
                         UserDefaults.standard.set(false, forKey: SettingsKey.hasCompletedOnboarding.rawValue)
                         UserDefaults.standard.synchronize()
-                        openWindow(id: "onboarding")
+                        showOnboarding()
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "arrow.counterclockwise.circle")

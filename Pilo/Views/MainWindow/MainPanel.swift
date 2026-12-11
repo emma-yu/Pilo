@@ -44,14 +44,12 @@ struct MainPanel: View {
                 onDismiss: { appState.dismissPushSession() }
             )
         }
-        // Markdown 预览 sheet：appState.previewingDoc 非 nil 时弹出
+        // 项目文档在主窗口中预览。
         .sheet(item: Binding(
-            get: { appState.previewingDoc },
-            set: { if $0 == nil { appState.dismissPreview() } }
-        )) { doc in
-            // 找到 doc 对应 repo 的路径（selectedRepo）
-            let repoPath = appState.repositories.first(where: { $0.id == appState.selectedRepoId })?.path ?? ""
-            MarkdownPreviewSheet(doc: doc, repoPath: repoPath)
+            get: { appState.markdownPreview },
+            set: { appState.markdownPreview = $0 }
+        )) { source in
+            MarkdownPreviewView(source: source, onClose: { appState.markdownPreview = nil })
         }
         // 信箱 sheet
         .sheet(isPresented: Binding(
@@ -386,11 +384,11 @@ private struct PanelDetail: View {
                         PrivacyPill(repoId: repo.id)
                     }
 
-                    // mono 路径 + 分支 —— path 可点击复制（常驻极淡 icon，hover 高亮）
+                    // 路径、复制操作、访达入口和当前分支。
                     RepoMetaLine(
                         repoPath: repo.path,
                         currentBranch: repo.currentBranch,
-                        tooltip: Copy.RepoMeta.copyPathTooltip(lang),
+                        lang: lang,
                         onCopy: { appState.copyRepoPath(repo.path) }
                     )
                     .padding(.top, 8)
@@ -1234,41 +1232,54 @@ private struct AILauncherButton: View {
 
 // MARK: - RepoMetaLine（PanelDetail 头部路径行）
 
-/// 显示 `path · branch`，path 可点击复制。
-///
-/// 视觉：常驻极淡 doc.on.doc icon（inkTertiary 0.38 opacity），hover 高亮到 0.85；
-/// 点击复制 **绝对路径**（用户拿到的可以直接粘到 Terminal），显示版本仍用 `~` 替换 home。
-///
-/// 复制走 AppState.copyRepoPath 统一通道——跟 sidebar 右键 "复制路径" 共用，
-/// 复用 stampToastMessage 弹"路径已复制"toast。
+/// 显示简写路径，复制绝对路径，也可以直接在访达中打开目录。
 private struct RepoMetaLine: View {
     let repoPath: String
     let currentBranch: String?
-    let tooltip: String
+    let lang: Language
     let onCopy: () -> Void
 
     @State private var isHovered = false
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 6) {
             Button(action: onCopy) {
                 HStack(spacing: 5) {
                     Text(displayedPath)
                         .font(.system(size: 13, design: .monospaced))
                         .foregroundStyle(Color.inkSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                     Image(systemName: "doc.on.doc")
                         .font(.system(size: 10))
-                        .foregroundStyle(Color.inkTertiary.opacity(isHovered ? 0.85 : 0.38))
+                        .foregroundStyle(isHovered ? Color.piloBlueDark : Color.inkSecondary)
                 }
             }
             .buttonStyle(.plain)
-            .help(tooltip)
+            .help(Copy.RepoMeta.copyPathTooltip(lang))
+            .accessibilityLabel(Copy.RepoMeta.copyPathTooltip(lang))
+            .accessibilityValue(displayedPath)
             .onHover { isHovered = $0 }
 
+            Button {
+                NSWorkspace.shared.open(URL(fileURLWithPath: repoPath, isDirectory: true))
+            } label: {
+                Image(systemName: "folder")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Color.piloBlueDark)
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .hoverable(highlight: Color.piloBlue.opacity(0.08), cornerRadius: PiloRadius.small)
+            .help(Copy.RepoMeta.openFolderTooltip(lang))
+            .accessibilityLabel(Copy.RepoMeta.openFolderTooltip(lang))
+
             if let b = currentBranch {
-                Text(" · \(b)")
+                Text("· \(b)")
                     .font(.system(size: 13, design: .monospaced))
                     .foregroundStyle(Color.inkSecondary)
+                    .lineLimit(1)
             }
         }
     }
@@ -1276,6 +1287,6 @@ private struct RepoMetaLine: View {
     /// 显示用 path —— home 目录替换为 ~ 让视觉简短；
     /// 复制时仍走绝对路径（onCopy 闭包外层持有原始 repoPath）。
     private var displayedPath: String {
-        repoPath.replacingOccurrences(of: NSHomeDirectory(), with: "~")
+        (repoPath as NSString).abbreviatingWithTildeInPath
     }
 }

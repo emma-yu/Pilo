@@ -812,6 +812,10 @@ enum Copy {
     // MARK: - Repo metadata（PanelDetail 头部路径行交互文案）
 
     enum RepoMeta {
+        static func openFolderTooltip(_ lang: Language) -> String {
+            Loc(zh: "在访达中打开项目文件夹", en: "Open project folder in Finder").text(lang)
+        }
+
         /// "复制完整路径" tooltip——hover 在 path 上时出现
         static func copyPathTooltip(_ lang: Language) -> String {
             Loc(zh: "复制完整路径", en: "Copy full path").text(lang)
@@ -1957,8 +1961,8 @@ enum Copy {
         }
         static func errorTooLargeBody(_ lang: Language) -> String {
             lang == .zh
-                ? "为了不卡顿，Pilo 不在邮局内展示超过 500 KB 的文档。\n请用编辑器打开看完整内容。"
-                : "To stay snappy, Pilo doesn't inline docs over 500 KB.\nPlease open it in your editor for the full read."
+                ? "Pilo 可预览最多 500 KB、5,000 行的文档。"
+                : "Pilo previews documents up to 500 KB and 5,000 lines."
         }
         static func errorNotTextTitle(_ lang: Language) -> String {
             lang == .zh ? "这不是一份文本文档" : "Not a text document"
@@ -1972,7 +1976,7 @@ enum Copy {
             lang == .zh ? "文件找不到了" : "File not found"
         }
         static func errorNotFoundBody(_ lang: Language) -> String {
-            lang == .zh ? "刚才还在的，可能被移走或重命名了。" : "It was here a moment ago. Maybe moved or renamed."
+            lang == .zh ? "文件可能已移动、重命名，或无法读取。" : "The file may have moved, been renamed, or become unreadable."
         }
         static func errorEmptyTitle(_ lang: Language) -> String {
             lang == .zh ? "这份文档是空的" : "This document is empty"

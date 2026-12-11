@@ -2,6 +2,36 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "0.6.4",
+      "releaseDate": "2026-12-11",
+      "title": "小邮局添了几支笔 · v0.6.4",
+      "enTitle": "A Few Pens at the Post Office · v0.6.4",
+      "highlights": [
+        "从访达直接用 Pilo 打开 Markdown，支持表格、目录、搜索和复制。",
+        "三色彩笔、橡皮擦和撤销。笔迹会在同一份文档再次打开时恢复，原文件保持只读。",
+        "点 Dock 里的 Pilo 或菜单栏的「打开主面板」回到小邮局，项目路径旁的按钮可以打开访达。"
+      ],
+      "enHighlights": [
+        "Open Markdown from Finder. Read tables, browse headings, search, and copy text.",
+        "Mark up a document with three pens, a partial eraser, and Undo. Pilo keeps your marks locally and leaves the Markdown file untouched.",
+        "Bring the main panel forward from the Dock or menu bar, and open a project folder in Finder from its path."
+      ],
+      "body": [
+        "亲爱的朋友，",
+        "有些文档只是想先看一眼。现在，在访达右键选「打开方式 → Pilo」，就可以把 Markdown 摊开来读。表格有了行和列，长文可以从目录跳转，也能搜字、复制一段话。",
+        "读到想留个记号的地方，工具栏上有荧光黄、朱砂红和墨水蓝。划重点、画下划线，或者圈个词都行。画错了就用橡皮擦擦一段，或者按 ⌘Z 撤销。下次在 Pilo 打开同一版本的文档，笔迹还在，原文件保持只读。",
+        "想回小邮局，点 Dock 里的 Pilo，或者在菜单栏选「打开主面板」。项目路径旁边也多了一枚文件夹按钮，点一下就能去访达。",
+        "Pilo 邮局"
+      ],
+      "enBody": [
+        "Dear friend,",
+        "Sometimes you just want to read a file. Right-click a Markdown file in Finder and choose Open With → Pilo. You can read tables as rows and columns, jump between headings, search for a line, and copy the part you need.",
+        "The toolbar now holds three pens in highlighter yellow, vermilion, and ink blue. Underline a phrase or circle a word, then erase a piece of a stroke or press ⌘Z to undo. Your marks are there when you reopen the same version of the document in Pilo. The Markdown file stays read-only.",
+        "To get back to the post office, click Pilo in the Dock or choose Open Main Panel from the menu bar. A folder button next to each project path takes you straight to Finder.",
+        "The Pilo Post Office"
+      ]
+    },
+    {
       "version": "0.5.1",
       "releaseDate": "2026-06-25",
       "title": "小鸽子做了个体检 · v0.5.1",

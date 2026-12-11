@@ -4,8 +4,11 @@ import SwiftUI
 /// 移除 "一键推送全部"——push 走主面板单仓库 flow。
 struct MenuBarView: View {
 
+    let showMainPanel: () -> Void
+    let showOnboarding: () -> Void
+
     @Environment(AppState.self) private var appState
-    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingsKey.hasCompletedOnboarding.rawValue) private var hasCompletedOnboarding: Bool = false
 
     var body: some View {
@@ -33,7 +36,7 @@ struct MenuBarView: View {
         .background(Color.creamBg)
         .task {
             if !hasCompletedOnboarding {
-                openWindow(id: "onboarding")
+                showOnboarding()
             }
         }
     }
@@ -186,8 +189,8 @@ struct MenuBarView: View {
 
     private func pendingRepoRow(_ repo: Repository) -> some View {
         Button {
-            appState.selectedRepoId = repo.id
-            openWindow(id: "main")
+            appState.selectRepo(repo.id)
+            openMainPanel()
         } label: {
             HStack(spacing: PiloSpacing.s) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -223,14 +226,20 @@ struct MenuBarView: View {
 
     // MARK: - Footer (Phase 2 style — 三行 MenuActionRow，已去除一键推送)
 
+    private func openMainPanel() {
+        dismiss()
+        showMainPanel()
+    }
+
     private var footer: some View {
         VStack(spacing: 0) {
             MenuActionRow(
                 icon: "macwindow",
                 title: Copy.menubarOpenMainWindow(appState.language),
                 shortcut: "⌘↑",
-                action: { openWindow(id: "main") }
+                action: openMainPanel
             )
+            .keyboardShortcut(.upArrow, modifiers: .command)
             // 邮票本快速召唤——切换屏幕边缘 floating dock 显隐
             MenuActionRow(
                 icon: "wand.and.stars",

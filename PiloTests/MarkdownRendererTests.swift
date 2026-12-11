@@ -163,6 +163,54 @@ final class MarkdownRendererTests: XCTestCase {
         XCTAssertEqual(hrs.count, 1)
     }
 
+    func testPipeTableKeepsColumnsAlignmentAndInlineFormatting() throws {
+        let source = [
+            "说明文字",
+            "| 名称 | 状态 | 数量 |",
+            ":--- | :---: | ---:",
+            #"**标记** | \| | 20"#,
+            #"样例 | `a\|b` | 3 | 忽略额外列"#,
+            "只填第一列",
+            "> 表格之后的引用"
+        ].joined(separator: "\r\n")
+        let document = MarkdownRenderer.parse(source)
+        XCTAssertEqual(document.widestTable, 3)
+        XCTAssertEqual(document.blocks.count, 3)
+        guard case .table(let table) = document.blocks.dropFirst().first else {
+            return XCTFail("Expected a table after the introduction")
+        }
+        XCTAssertEqual(table.columns, [.leading, .center, .trailing])
+        XCTAssertEqual(table.header.map { String($0.characters) }, ["名称", "状态", "数量"])
+        XCTAssertEqual(table.rows.map { $0.map { String($0.characters) } },
+                       [["标记", "|", "20"], ["样例", "a|b", "3"], ["只填第一列"]])
+        let bold = try XCTUnwrap(table.rows.first?.first?.runs.first?.inlinePresentationIntent)
+        XCTAssertTrue(bold.contains(.stronglyEmphasized))
+        if case .quote = document.blocks.last {} else { XCTFail("Expected a quote after the table") }
+    }
+
+    func testPipeTableDoesNotConsumeFencedCodeOrMismatchedHeader() {
+        let blocks = parse("""
+        | Name | Count |
+        | --- |
+
+        \u{60}\u{60}\u{60}markdown
+        | Name | Count |
+        | --- | --- |
+        | Pilo | 1 |
+        \u{60}\u{60}\u{60}
+
+        | Header only |
+        | --- |
+        """)
+        if case .paragraph = blocks.first {} else { XCTFail("Mismatched header must remain prose") }
+        let codeBlocks = blocks.filter { if case .codeBlock = $0 { return true }; return false }
+        XCTAssertEqual(codeBlocks.count, 1)
+        let tables = blocks.compactMap { if case .table(let table) = $0 { return table }; return nil }
+        XCTAssertEqual(tables.count, 1)
+        XCTAssertEqual(tables.first?.header.map { String($0.characters) }, ["Header only"])
+        XCTAssertEqual(tables.first?.rows.count, 0)
+    }
+
     // MARK: - 文件大小限制
 
     func testTooLargeIsTruncated() {

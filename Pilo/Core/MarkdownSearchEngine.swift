@@ -50,6 +50,8 @@ enum MarkdownSearchEngine {
         case .bulletList(let items), .orderedList(let items):
             // 多 item 之间用换行连，让 occurrenceInBlock 跟跨 item 一致
             return items.map { String($0.characters) }.joined(separator: "\n")
+        case .table(let table):
+            return ([table.header] + table.rows).lazy.flatMap { $0 }.map { String($0.characters) }.joined(separator: "\n")
         case .quote(let content):
             return String(content.characters)
         case .codeBlock, .horizontalRule, .spacer:

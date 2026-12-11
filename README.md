@@ -61,10 +61,16 @@ Grab the latest `.zip` from [Releases](https://github.com/emma-yu/Pilo/releases/
 
 1. Download `Pilo-v*.zip`, unzip
 2. Drag `Pilo.app` to `/Applications`
-3. **First launch**: Pilo isn't notarized yet, so macOS Gatekeeper will block it. **Right-click `Pilo.app` → Open → confirm** (once). Subsequent launches work normally.
-4. Click the pigeon in your menu bar.
+3. **First launch**: Pilo currently ships without Apple notarization. If macOS blocks a copy you downloaded from this repository, try opening it, then choose **System Settings → Privacy & Security → Open Anyway**. [Apple’s instructions](https://support.apple.com/en-us/102445)
+4. Click Pilo in the Dock, or choose **Open Main Panel** from the menu bar pigeon.
 
 Requirements: **macOS 14.0+** (Sonoma).
+
+### Read a Markdown file from Finder
+
+Right-click a `.md` or `.markdown` file and choose **Open With → Pilo**. The read-only window renders Markdown tables and supports search, text selection, copy, and a table of contents for documents with at least four headings. Highlight, underline, or circle text with one of three pens. Use the eraser to remove part of a stroke or press **⌘Z** to undo. Pilo saves marks locally for the same version of the file and keeps the Markdown itself read-only.
+
+Click the folder button next to a project path in the main panel to open the repository folder in Finder.
 
 ### From source
 
@@ -117,6 +123,8 @@ Pilo distributes via two complementary mechanisms — both **purely local**, no 
 2. **Remote update manifest** (`updates.json` at repo root, served by GitHub raw) — users still on an old version have a background `UpdateChecker` that polls every 24h and surfaces a "v0.X · 新版已发车" letter
 
 Fresh installs get an empty inbox — historical announcements aren't replayed.
+
+Publish and verify the versioned ZIP on GitHub Releases before updating `updates.json` on `main`. Keep the manifest version and the bundled release notes in sync with `project.yml`.
 
 ## Status
 
